@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Online Complaint Registration System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      box-shadow: 0 0 10px #ccc;
+      border-radius: 8px;
+    }
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    input, textarea, select {
+      margin-bottom: 10px;
+      padding: 10px;
+      font-size: 1em;
+    }
+
+    button {
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #statusMsg {
+      text-align: center;
+      color: green;
+      margin-top: 10px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    li {
+      background: #eee;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Online Complaint Registration</h1>
+
+    <form id="complaintForm">
+      <input type="text" id="name" placeholder="Your Name" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="text" id="title" placeholder="Complaint Title" required />
+      <select id="category">
+        <option value="Technical">Technical</option>
+        <option value="Service">Service</option>
+        <option value="Other">Other</option>
+      </select>
+      <textarea id="description" placeholder="Complaint Description" required></textarea>
+      <button type="submit">Submit Complaint</button>
+    </form>
+
+    <div id="statusMsg"></div>
+
+    <h2>Submitted Complaints</h2>
+    <ul id="complaintList"></ul>
+  </div>
+
+  <script>
+    document.getElementById('complaintForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const title = document.getElementById('title').value.trim();
+      const category = document.getElementById('category').value;
+      const description = document.getElementById('description').value.trim();
+
+      if (!name || !email || !title || !description) {
+        alert('Please fill out all fields');
+        return;
+      }
+
+      const complaint = {
+        name,
+        email,
+        title,
+        category,
+        description,
+        status: 'Pending',
+        submittedAt: new Date().toLocaleString()
+      };
+
+      // Save to localStorage
+      let complaints = JSON.parse(localStorage.getItem('complaints')) || [];
+      complaints.push(complaint);
+      localStorage.setItem('complaints', JSON.stringify(complaints));
+
+      // Confirmation
+      document.getElementById('statusMsg').innerText = 'Complaint Submitted!';
+      document.getElementById('complaintForm').reset();
+
+      // Refresh list
+      renderComplaints();
+    });
+
+    function renderComplaints() {
+      const list = document.getElementById('complaintList');
+      const complaints = JSON.parse(localStorage.getItem('complaints')) || [];
+      list.innerHTML = '';
+
+      complaints.forEach((c) => {
+        const item = document.createElement('li');
+        item.innerHTML = `<strong>${c.title}</strong> (${c.category})<br/>
+          ${c.description}<br/>
+          <em>Status: ${c.status} | Submitted At: ${c.submittedAt}</em>`;
+        list.appendChild(item);
+      });
+    }
+
+    // Load complaints on page load
+    renderComplaints();
+  </script>
+</body>
+</html>
